@@ -1,0 +1,5 @@
+scenario,email,password,expected_error
+wrong password,$existing,WrongPass999!,invalid
+unknown email,nobody-here@example.test,Test1234!,invalid
+empty email,,Test1234!,blank
+empty password,$existing,,blank

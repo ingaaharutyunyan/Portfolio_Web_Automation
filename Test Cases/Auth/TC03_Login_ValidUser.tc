@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Positive: an existing user (created through the API) signs in and is logged in.</description>
+   <name>TC03_Login_ValidUser</name>
+   <tag>auth</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>f4ce3496-19dc-4eea-b501-87d9205f7178</testCaseGuid>
+</TestCaseEntity>

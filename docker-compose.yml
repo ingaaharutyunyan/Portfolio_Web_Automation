@@ -1,0 +1,33 @@
+# Starts the app under test: Conduit (the RealWorld demo blog) on this machine.
+#
+#   docker compose up -d     start it      -> web http://localhost:8080, API http://localhost:3000/api
+#   docker compose down -v   stop it and wipe all data (users, articles)
+#
+# The tests create their own users and articles, so no seed data is loaded.
+services:
+  web:
+    image: klamping/realworld-web:latest
+    container_name: conduit-web
+    environment:
+      - APIURL=local          # the frontend talks to the API on localhost:3000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+
+  api:
+    image: klamping/realworld-api:latest
+    container_name: conduit-api
+    environment:
+      - NODE_ENV=production
+      - SECRET=local-test-secret   # signs login tokens; only for this throwaway local app
+      - MONGODB_URI=mongodb://mongo:27017/conduit
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:5.0.13
+    container_name: conduit-mongo
+    # no published port: only the API needs to reach the database

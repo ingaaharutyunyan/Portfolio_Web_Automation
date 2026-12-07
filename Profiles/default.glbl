@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalVariableEntities>
+   <description>Local run against Conduit started with docker compose.</description>
+   <name>default</name>
+   <tag></tag>
+   <defaultProfile>true</defaultProfile>
+   <GlobalVariableEntity>
+      <description>Address of the Conduit web app.</description>
+      <initValue>'http://localhost:8080'</initValue>
+      <name>G_BaseUrl</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Address of the Conduit API, used to create test data without the browser.</description>
+      <initValue>'http://localhost:3000/api'</initValue>
+      <name>G_ApiUrl</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Seconds to wait for an element before failing.</description>
+      <initValue>10</initValue>
+      <name>G_Timeout</name>
+      <protected>false</protected>
+      <valueType>NUMBER</valueType>
+   </GlobalVariableEntity>
+   <GlobalVariableEntity>
+      <description>Password given to every generated test user. Throwaway local accounts only.</description>
+      <initValue>'Test1234!'</initValue>
+      <name>G_TestPassword</name>
+      <protected>false</protected>
+      <valueType>STRING</valueType>
+   </GlobalVariableEntity>
+</GlobalVariableEntities>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Negative: signing up with an email that is already registered is rejected with an error.</description>
+   <name>TC02_Register_DuplicateEmail</name>
+   <tag>auth</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>66f16f14-5831-4418-a24a-45a696e4117a</testCaseGuid>
+</TestCaseEntity>

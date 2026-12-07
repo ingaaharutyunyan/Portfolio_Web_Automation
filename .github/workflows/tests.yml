@@ -1,0 +1,90 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  # Always runs (free): starts Conduit in Docker and checks the API that the
+  # UI tests rely on to create test data actually works.
+  app-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start Conduit
+        run: docker compose up -d
+
+      - name: Wait for the API and the web app
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:3000/api/tags >/dev/null && curl -sf http://localhost:8080 >/dev/null && exit 0
+            sleep 2
+          done
+          echo "Conduit did not start in time"; docker compose logs; exit 1
+
+      - name: API smoke check - register and log in a user
+        run: |
+          id=$(date +%s)
+          curl -sf -X POST http://localhost:3000/api/users -H 'Content-Type: application/json' \
+            -d "{\"user\":{\"username\":\"ci$id\",\"email\":\"ci$id@example.test\",\"password\":\"Test1234!\"}}" | grep -q "\"ci$id\""
+          curl -sf -X POST http://localhost:3000/api/users/login -H 'Content-Type: application/json' \
+            -d "{\"user\":{\"email\":\"ci$id@example.test\",\"password\":\"Test1234!\"}}" | grep -q '"token"'
+          echo "Register + login through the API work."
+
+      - name: Stop Conduit
+        if: always()
+        run: docker compose down -v
+
+  # Runs the Katalon UI suite. Needs a Katalon Runtime Engine (KRE) license:
+  # add your Katalon API key as the repository secret KATALON_API_KEY.
+  # Without it this job is skipped (not failed), because KRE has no free tier.
+  katalon-ui:
+    runs-on: ubuntu-latest
+    needs: app-smoke
+    env:
+      KATALON_API_KEY: ${{ secrets.KATALON_API_KEY }}
+    steps:
+      - name: Check for a KRE license
+        id: license
+        run: |
+          if [ -z "$KATALON_API_KEY" ]; then
+            echo "No KATALON_API_KEY secret: skipping the Katalon run. See README > CI."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.license.outputs.present == 'true'
+
+      - name: Start Conduit
+        if: steps.license.outputs.present == 'true'
+        run: |
+          docker compose up -d
+          for i in $(seq 1 60); do curl -sf http://localhost:8080 >/dev/null && break; sleep 2; done
+
+      - name: Run the Auth suite with Katalon Runtime Engine
+        if: steps.license.outputs.present == 'true'
+        run: |
+          docker run --rm --network host \
+            -v "$PWD":/tmp/project \
+            katalonstudio/katalon:latest \
+            katalonc.sh -projectPath=/tmp/project -retry=0 \
+              -testSuitePath="Test Suites/Auth" \
+              -browserType="Chrome" \
+              -executionProfile="default" \
+              -apiKey="$KATALON_API_KEY" \
+              --config -webui.autoUpdateDrivers=true
+
+      - name: Upload Katalon reports and screenshots
+        if: always() && steps.license.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: katalon-reports
+          path: Reports/
+
+      - name: Stop Conduit
+        if: always() && steps.license.outputs.present == 'true'
+        run: docker compose down -v

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Positive: a logged-in user logs out from Settings and the header shows Sign in again.</description>
+   <name>TC05_Logout</name>
+   <tag>auth</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>e161b114-2af2-477c-b52f-f6eb529ebdc0</testCaseGuid>
+</TestCaseEntity>

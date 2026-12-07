@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Positive: a new visitor signs up and ends up logged in with their username in the header.</description>
+   <name>TC01_Register_NewUser</name>
+   <tag>auth</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>b57274ec-aa70-4f07-b3ce-f1774d531ccb</testCaseGuid>
+</TestCaseEntity>
